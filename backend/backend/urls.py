@@ -21,6 +21,20 @@ from django.urls.conf import include
 from accounts import views as accounts_views
 from django.contrib.auth.views import LoginView, LogoutView
 from django.urls.base import reverse_lazy
+from drf_yasg import openapi
+from drf_yasg.views import get_schema_view
+from rest_framework import permissions
+
+
+schema_view = get_schema_view(
+    openapi.Info(
+        title="UMT API",
+        default_version="v1",
+        description="API documentation for UMT Backend",
+    ),
+    public=True,
+    permission_classes=(permissions.AllowAny,),
+)
 
 
 urlpatterns = [
@@ -36,4 +50,14 @@ urlpatterns = [
     ),
     path("logout/", accounts_views.LogoutConfirmView, name="logout"),
     path("delete_account/", accounts_views.DeleteAccountView, name="delete_account"),
+    path(
+        "swagger/",
+        schema_view.with_ui("swagger", cache_timeout=0),
+        name="schema-swagger-ui",
+    ),
+    path(
+        "redoc/",
+        schema_view.with_ui("redoc", cache_timeout=0),
+        name="schema-redoc",
+    ),
 ]
