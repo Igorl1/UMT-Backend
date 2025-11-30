@@ -5,21 +5,30 @@ import requests
 from django.shortcuts import redirect
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth import logout
+from django.views.decorators.csrf import csrf_exempt
+from accounts.forms import CustomUserCreationForm
 
 
+@csrf_exempt
 def RegistrationView(request):
     """
     Handle user registration.
     """
     if request.method == "POST":
-        form = UserCreationForm(request.POST)
+        form = CustomUserCreationForm(request.POST)
         if form.is_valid():
             form.save()
-            return redirect(
-                "login"
-            )  # Redirect to login page after successful registration
+            return HttpResponse('{"success": true}', content_type="application/json")
+        else:
+            import json
+
+            return HttpResponse(
+                json.dumps({"error": form.errors}),
+                content_type="application/json",
+                status=400,
+            )
     else:
-        form = UserCreationForm()
+        form = CustomUserCreationForm()
     context = {"form": form}
     return render_frontend_template("registration/sign_up.html", context)
 
@@ -46,6 +55,7 @@ def HomeView(request):
         return render_frontend_template("accounts/home.html", {})
 
 
+@csrf_exempt
 def LogoutConfirmView(request):
     """
     Show logout confirmation page and handle logout POST request.
@@ -86,6 +96,28 @@ def DeleteAccountView(request):
         # Show account deletion confirmation page
         context = {"user": user}
         return render_frontend_template("registration/delete_acc.html", context)
+
+
+@csrf_exempt
+def ChangePasswordView(request):
+    """
+    Serve the change password page HTML.
+    """
+    return render_frontend_template("accounts/change_password.html", {})
+
+
+def ForgotPasswordView(request):
+    """
+    Serve the forgot password page HTML.
+    """
+    return render_frontend_template("registration/forgot_password.html", {})
+
+
+def ResetPasswordView(request):
+    """
+    Serve the reset password page HTML.
+    """
+    return render_frontend_template("registration/reset_password.html", {})
 
 
 def render_frontend_template(relative_path: str, context: dict):

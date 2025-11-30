@@ -23,7 +23,6 @@ def password_reset_token_created(sender, instance, reset_password_token, *args, 
     }
 
     # Render the email content using a template
-    email_html_message = render_to_string('email/password_reset_email.html', context)
     email_plaintext_message = render_to_string('email/password_reset_email.txt', context)
 
     # Create the email
@@ -33,6 +32,5 @@ def password_reset_token_created(sender, instance, reset_password_token, *args, 
         'no-reply@example.com',
         [reset_password_token.user.email],
     )
-    email.attach_alternative(email_html_message, "text/html")
     email.send()
     return

@@ -19,7 +19,7 @@ from django.contrib import admin
 from django.urls import path
 from django.urls.conf import include
 from accounts import views as accounts_views
-from accounts.api import ChangePasswordView, LoginAPIView
+from accounts.api import ChangePasswordView, LoginAPIView, DeleteAccountView
 from django.contrib.auth.views import LoginView, LogoutView
 from django.urls.base import reverse_lazy
 from drf_yasg import openapi
@@ -41,14 +41,34 @@ schema_view = get_schema_view(
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("", accounts_views.HomeView, name="home"),
+    path("accounts/home/", accounts_views.HomeView, name="home_page"),
     path("tracker/", include("tracker.urls")),
     path("api/password_reset/", include("django_rest_passwordreset.urls")),
-    # Removed built-in auth templates include to avoid template dependency
     path("registration/", accounts_views.RegistrationView, name="registration"),
+    path("registration/sign_up/", accounts_views.RegistrationView, name="sign_up_page"),
+    path("registration/login/", accounts_views.LoginPageView, name="login_page"),
+    path("registration/logout/", accounts_views.LogoutConfirmView, name="logout_page"),
+    path(
+        "registration/forgot_password/",
+        accounts_views.ForgotPasswordView,
+        name="forgot_password_page",
+    ),
+    path(
+        "registration/reset_password/",
+        accounts_views.ResetPasswordView,
+        name="reset_password_page",
+    ),
+    path(
+        "accounts/change_password/",
+        accounts_views.ChangePasswordView,
+        name="change_password_page",
+    ),
     path("api/login/", LoginAPIView.as_view(), name="api_login"),
-    path("api/change_password/", ChangePasswordView.as_view(), name="change_password"),
+    path(
+        "api/change_password/", ChangePasswordView.as_view(), name="change_password_api"
+    ),
+    path("api/delete_account/", DeleteAccountView.as_view(), name="delete_account_api"),
     path("logout/", accounts_views.LogoutConfirmView, name="logout"),
-    # Optional legacy login route removed (no templates)
     path("delete_account/", accounts_views.DeleteAccountView, name="delete_account"),
     path(
         "swagger/",

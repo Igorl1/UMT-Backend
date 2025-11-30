@@ -9,6 +9,7 @@ from django.http.response import HttpResponseRedirect
 from django.urls.base import reverse_lazy
 from django.contrib.auth.decorators import login_required
 from django.utils.decorators import method_decorator
+from django.views.decorators.csrf import csrf_exempt
 
 
 @method_decorator(login_required, name="dispatch")
@@ -43,6 +44,7 @@ class MediaAddView(View):
         }
         return render_frontend_template("tracker/add_media.html", context)
 
+    @method_decorator(csrf_exempt)
     def post(self, request, *args, **kwargs):
         form = MediaForm(request.POST)
         if form.is_valid():
@@ -70,6 +72,7 @@ class MediaEditView(View):
         }
         return render_frontend_template("tracker/edit_media.html", context)
 
+    @method_decorator(csrf_exempt)
     def post(self, request, pk, *args, **kwargs):
         media = get_object_or_404(Media, pk=pk)
         form = MediaForm(request.POST, instance=media)
@@ -95,6 +98,7 @@ class MediaDeleteView(View):
         }
         return render_frontend_template("tracker/delete_media.html", context)
 
+    @method_decorator(csrf_exempt)
     def post(self, request, pk, *args, **kwargs):
         media = Media.objects.get(pk=pk)
         media.delete()

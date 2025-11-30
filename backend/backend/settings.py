@@ -28,6 +28,10 @@ DEBUG = True
 ALLOWED_HOSTS = ["*"]
 
 
+# CSRF settings
+CSRF_TRUSTED_ORIGINS = ["http://127.0.0.1:8080", "https://igorl2.pythonanywhere.com"]
+
+
 # Application definition
 
 INSTALLED_APPS = [
@@ -73,7 +77,7 @@ ROOT_URLCONF = "backend.urls"
 TEMPLATES = [
     {
         "BACKEND": "django.template.backends.django.DjangoTemplates",
-        "DIRS": [],
+        "DIRS": [BASE_DIR / 'templates'],
         "APP_DIRS": True,
         "OPTIONS": {
             "context_processors": [
