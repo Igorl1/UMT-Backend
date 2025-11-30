@@ -57,6 +57,17 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
+CORS_ALLOWED_ORIGINS = [
+    "https://igorl2.pythonanywhere.com",  # Frontend URL
+    "http://localhost:8080",  # Local development
+]
+
+# Frontend base URL to fetch HTML templates
+FRONTEND_BASE_URL = (
+    "https://igorl2.pythonanywhere.com" if not DEBUG else "http://127.0.0.1:8080"
+)
+FRONTEND_TIMEOUT_SECONDS = 5
+
 ROOT_URLCONF = "backend.urls"
 
 TEMPLATES = [
@@ -133,3 +144,6 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 LOGIN_REDIRECT_URL = "/tracker/"  # Redirect to tracker after login
 LOGOUT_REDIRECT_URL = "/"  # Redirect to home after logout
 LOGIN_URL = "/accounts/login/"  # URL to redirect to when login is required
+
+# Email backend (console) for password reset flows during local/dev
+EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"

@@ -1,4 +1,7 @@
 from django.shortcuts import render
+from django.http import HttpResponse
+from django.conf import settings
+import requests
 from django.shortcuts import redirect
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth import logout
@@ -18,7 +21,14 @@ def RegistrationView(request):
     else:
         form = UserCreationForm()
     context = {"form": form}
-    return render(request, "registration/sign_up.html", context)
+    return render_frontend_template("registration/sign_up.html", context)
+
+
+def LoginPageView(request):
+    """
+    Serve the login page HTML.
+    """
+    return render_frontend_template("registration/login.html", {})
 
 
 def HomeView(request):
@@ -33,7 +43,7 @@ def HomeView(request):
         return redirect("/tracker/")
     else:
         # User is not logged in, show home page
-        return render(request, "accounts/home.html")
+        return render_frontend_template("accounts/home.html", {})
 
 
 def LogoutConfirmView(request):
@@ -46,7 +56,7 @@ def LogoutConfirmView(request):
         return redirect("home")
     else:
         # Show logout confirmation page
-        return render(request, "registration/logout.html")
+        return render_frontend_template("registration/logout.html", {})
 
 
 def DeleteAccountView(request):
@@ -61,7 +71,7 @@ def DeleteAccountView(request):
             "error_message": "Administrator accounts cannot be deleted.",
             "user": user,
         }
-        return render(request, "registration/delete_acc.html", context)
+        return render_frontend_template("registration/delete_acc.html", context)
 
     if request.method == "POST":
         # User confirmed
@@ -75,4 +85,17 @@ def DeleteAccountView(request):
     else:
         # Show account deletion confirmation page
         context = {"user": user}
-        return render(request, "registration/delete_acc.html", context)
+        return render_frontend_template("registration/delete_acc.html", context)
+
+
+def render_frontend_template(relative_path: str, context: dict):
+    base = settings.FRONTEND_BASE_URL.rstrip("/")
+    url = f"{base}/{relative_path}"
+    try:
+        resp = requests.get(url, timeout=settings.FRONTEND_TIMEOUT_SECONDS)
+        resp.raise_for_status()
+    except requests.RequestException:
+        return HttpResponse("Frontend unavailable", status=502)
+
+    html = resp.text
+    return HttpResponse(html)

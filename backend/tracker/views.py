@@ -1,4 +1,7 @@
 from django.shortcuts import render, get_object_or_404
+from django.http import HttpResponse
+from django.conf import settings
+import requests
 from tracker.models import Media
 from django.views.generic.base import View
 from tracker.forms import MediaForm
@@ -22,7 +25,7 @@ class MediaListView(View):
         context = {
             "media": media,
         }  # Dictionary to pass data to the template
-        return render(request, "tracker/media_list.html", context)
+        return render_frontend_template("tracker/media_list.html", context)
 
 
 @method_decorator(login_required, name="dispatch")
@@ -38,7 +41,7 @@ class MediaAddView(View):
         context = {
             "form": MediaForm(),
         }
-        return render(request, "tracker/add_media.html", context)
+        return render_frontend_template("tracker/add_media.html", context)
 
     def post(self, request, *args, **kwargs):
         form = MediaForm(request.POST)
@@ -65,7 +68,7 @@ class MediaEditView(View):
             "form": form,
             "media": media,
         }
-        return render(request, "tracker/edit_media.html", context)
+        return render_frontend_template("tracker/edit_media.html", context)
 
     def post(self, request, pk, *args, **kwargs):
         media = get_object_or_404(Media, pk=pk)
@@ -90,9 +93,26 @@ class MediaDeleteView(View):
         context = {
             "media": media,
         }
-        return render(request, "tracker/delete_media.html", context)
+        return render_frontend_template("tracker/delete_media.html", context)
 
     def post(self, request, pk, *args, **kwargs):
         media = Media.objects.get(pk=pk)
         media.delete()
         return HttpResponseRedirect(reverse_lazy("tracker:tracker_home"))
+
+
+# Helper to fetch and render HTML from the frontend server
+def render_frontend_template(relative_path: str, context: dict):
+    base = settings.FRONTEND_BASE_URL.rstrip("/")
+    url = f"{base}/{relative_path}"
+    try:
+        resp = requests.get(url, timeout=settings.FRONTEND_TIMEOUT_SECONDS)
+        resp.raise_for_status()
+    except requests.RequestException:
+        return HttpResponse("Frontend unavailable", status=502)
+
+    # Basic server-side interpolation: inject minimal context keys if present
+    html = resp.text
+    # Simple replacements (optional). For real templating, the frontend should render.
+    # Here we just return the HTML as-is.
+    return HttpResponse(html)
