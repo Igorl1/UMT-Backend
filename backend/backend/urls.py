@@ -19,7 +19,7 @@ from django.contrib import admin
 from django.urls import path
 from django.urls.conf import include
 from accounts import views as accounts_views
-from accounts.api import ChangePasswordView
+from accounts.api import ChangePasswordView, LoginAPIView
 from django.contrib.auth.views import LoginView, LogoutView
 from django.urls.base import reverse_lazy
 from drf_yasg import openapi
@@ -43,11 +43,12 @@ urlpatterns = [
     path("", accounts_views.HomeView, name="home"),
     path("tracker/", include("tracker.urls")),
     path("api/password_reset/", include("django_rest_passwordreset.urls")),
-    path("accounts/", include("django.contrib.auth.urls")),
+    # Removed built-in auth templates include to avoid template dependency
     path("registration/", accounts_views.RegistrationView, name="registration"),
+    path("api/login/", LoginAPIView.as_view(), name="api_login"),
     path("api/change_password/", ChangePasswordView.as_view(), name="change_password"),
     path("logout/", accounts_views.LogoutConfirmView, name="logout"),
-    path("login/", LoginView.as_view(), name="login"),
+    # Optional legacy login route removed (no templates)
     path("delete_account/", accounts_views.DeleteAccountView, name="delete_account"),
     path(
         "swagger/",
